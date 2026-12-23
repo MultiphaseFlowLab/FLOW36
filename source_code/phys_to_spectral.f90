@@ -1,4 +1,4 @@
-subroutine phys_to_spectral(u,uout)
+subroutine phys_to_spectral(u,uout,aliasing)
 
 use commondata
 use par_size
