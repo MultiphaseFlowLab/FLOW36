@@ -1,5 +1,6 @@
-# cluster: "leonardo" (Leonardo Booster), "vega" (Vega GPU partition) or "marge" (local, 2x RTX PRO 6000 Blackwell)
-# both are NVHPC/OpenACC GPU builds: machine flag 22 in the sources (nvfortran ieee_is_nan)
+# cluster: "leonardo" (Leonardo Booster), "vega" (Vega GPU partition), "marge" (local, 2x RTX PRO 6000 Blackwell)
+# or "local" (Milton, Tersicore: no queue, NVHPC in /opt/nvidia/hpc_sdk)
+# all are NVHPC/OpenACC GPU builds: machine flag 22 in the sources (nvfortran ieee_is_nan)
 cluster="leonardo"
 machine="22"
 echo ""
@@ -34,6 +35,28 @@ which mpif90 nvfortran
 cp ./Marge/makefile_gpu ./makefile
 cp ./Marge/go_gpu.sh ./go.sh
 binder="./Marge/binder_marge.sh"
+elif [ "$cluster" == "local" ]; then
+echo "=                       Local GPU (Milton, Tersicore)                        ="
+NVARCH=Linux_x86_64; export NVARCH
+NVCOMPILERS=/opt/nvidia/hpc_sdk; export NVCOMPILERS
+# newest NVHPC installed; to force one: NVHPC_VERSION=25.9 ./compile.sh
+if [ -z "$NVHPC_VERSION" ]; then
+  NVHPC_VERSION=$(ls $NVCOMPILERS/$NVARCH 2>/dev/null | grep -E '^[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+fi
+export MANPATH=$MANPATH:$NVCOMPILERS/$NVARCH/$NVHPC_VERSION/compilers/man
+export PATH=$NVCOMPILERS/$NVARCH/$NVHPC_VERSION/compilers/bin:$PATH
+export PATH=$NVCOMPILERS/$NVARCH/$NVHPC_VERSION/comm_libs/mpi/bin:$PATH
+export MANPATH=$MANPATH:$NVCOMPILERS/$NVARCH/$NVHPC_VERSION/comm_libs/mpi/man
+if ! mpif90 --version 2>&1 | grep -qi nvfortran; then
+  echo "mpif90 ($(which mpif90)) is not the NVHPC one: check NVCOMPILERS and NVHPC_VERSION ($NVHPC_VERSION)"
+  exit 1
+fi
+echo "NVHPC version: $NVHPC_VERSION"
+which mpif90 nvfortran
+cp ./Local/makefile_gpu ./makefile
+# go.sh uses the same NVHPC version
+sed "s/NVHPCVER/$NVHPC_VERSION/" ./Local/go_gpu.sh > ./go.sh; chmod +x ./go.sh
+binder="./Local/binder_local.sh"
 elif [ "$cluster" == "leonardo" ]; then
 echo "=                              Leonardo (GPU)                             ="
 module purge
@@ -48,7 +71,7 @@ cp ./Leonardo/makefile_gpu ./makefile
 cp ./Leonardo/go_gpu.sh ./go.sh
 binder="./Leonardo/binder_leo.sh"
 else
-echo "unknown cluster: $cluster (use leonardo, vega or marge)"
+echo "unknown cluster: $cluster (use leonardo, vega, marge or local)"
 exit 1
 fi
 savespectral="0"
