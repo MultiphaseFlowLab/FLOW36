@@ -42,7 +42,7 @@ call dctz_bwd(u,u,aliasing)
 ! 2)    change parallelization x-y to x-z
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-rx=mod(nx/2+1,nycpu)
+rx=mod(nkx,nycpu)
 ry=mod(ny,nzcpu)
 rz=mod(nz,nzcpu)
 npz=int((nz-rz)/nzcpu)
@@ -126,7 +126,7 @@ endif
 #if nycpu>1
 !if(nycpu.gt.1)then ! substituted with conditional compilation
 
- call stage_alloc(s3,nx/2+1,npz,npy)
+ call stage_alloc(s3,nkx,npz,npy)
  !call nvtxStartRange("XZ2YZ",2)
  call xz2yz(u,s3,dims,ngx,npx,ngy,npy,ngz,npz)
  !call nvtxEndRange
@@ -193,7 +193,7 @@ call dctz_bwd_fg(u,u,aliasing)
 ! 2)    change parallelization x-y to x-z
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-rx=mod(npsix/2+1,nycpu)
+rx=mod(nkxpsi,nycpu)
 ry=mod(npsiy,nzcpu)
 rz=mod(npsiz,nzcpu)
 npz=int((npsiz-rz)/nzcpu)
@@ -282,7 +282,7 @@ endif
  wa=u
  !$acc end kernels
  deallocate(u)
- allocate(u(npsix/2+1,npz,npy,2))
+ allocate(u(nkxpsi,npz,npy,2))
 
  call xz2yz_fg(wa,u,dims,ngx,npx,ngy,npy,ngz,npz)
 

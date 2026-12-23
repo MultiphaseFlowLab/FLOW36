@@ -22,12 +22,12 @@ endif
 
 
 ! define proper size for each rank in spectral space
-rx=mod(nx/2+1,nycpu)
+rx=mod(nkx,nycpu)
 ry=mod(ny,nzcpu)
 
-spx=int((nx/2+1-rx)/nycpu)
+spx=int((nkx-rx)/nycpu)
 if(mod(rank,nycpu).lt.rx)then
- spx=int((nx/2+1-rx)/nycpu)+1
+ spx=int((nkx-rx)/nycpu)+1
 endif
 
 spy=int((ny-ry)/nzcpu)

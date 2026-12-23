@@ -77,7 +77,7 @@ endif
 
 offset=0
 
-mx=floor(2.0d0/3.0d0*dble(nx/2+1))
+mx=nkx
 my=floor(2.0d0/3.0d0*dble(ny/2+1))+floor(2.0d0/3.0d0*dble(ny/2))
 mz=floor(2.0d0/3.0d0*dble(nz))
 inquire(file=trim(fname),exist=check,size=file_size)
@@ -191,7 +191,7 @@ endif
 
 offset=0
 
-mx=floor(2.0d0/3.0d0*dble(npsix/2+1))
+mx=nkxpsi
 my=floor(2.0d0/3.0d0*dble(npsiy/2+1))+floor(2.0d0/3.0d0*dble(npsiy/2))
 mz=floor(2.0d0/3.0d0*dble(npsiz))
 inquire(file=trim(fname),exist=check,size=file_size)

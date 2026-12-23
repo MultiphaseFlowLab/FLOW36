@@ -69,8 +69,8 @@ do j=1,nzcpu
 enddo
 
 
-rx=mod(npsix/2+1,nycpu)
-fg_cxsize=int((npsix/2+1-rx)/nycpu)
+rx=mod(nkxpsi,nycpu)
+fg_cxsize=int((nkxpsi-rx)/nycpu)
 do i=1,nycpu
   if(mod(i-1,nycpu).lt.rx) fg_cxsize(i)=fg_cxsize(i)+1
 enddo

@@ -34,8 +34,8 @@ varf=0.0d0
   ! if grid expanded in z only no need for MPI communications
   varf(:,1:nz,:,:)=varc(:,1:nz,:,:)
 #else
-  rx=mod(nx/2+1,nycpu)
-  npx=int((nx/2+1-rx)/nycpu)
+  rx=mod(nkx,nycpu)
+  npx=int((nkx-rx)/nycpu)
   if(rx.ne.0) npx=npx+1
   ry=mod(ny,nzcpu)
   npy=int((ny-ry)/nzcpu)
@@ -160,8 +160,8 @@ varc=0.0d0
   ! if grid expanded in z only no need for MPI communications
   varc(:,1:nz,:,:)=varf(:,1:nz,:,:)
 #else
-  rx=mod(npsix/2+1,nycpu)
-  npx=int((npsix/2+1-rx)/nycpu)
+  rx=mod(nkxpsi,nycpu)
+  npx=int((nkxpsi-rx)/nycpu)
   if(rx.ne.0) npx=npx+1
   ry=mod(npsiy,nzcpu)
   npy=int((npsiy-ry)/nzcpu)

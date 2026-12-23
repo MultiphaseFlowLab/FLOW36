@@ -5,10 +5,10 @@ use a2a_buffers
 
 integer :: dims(2)
 integer :: nsxx,npyy,npzz,ngxx,ngyy,ngzz
-double precision :: uc(nsxx,npzz,ny,2),wa(nx/2+1,npzz,npyy,2)
+double precision :: uc(nsxx,npzz,ny,2),wa(nkx,npzz,npyy,2)
 
 call a2a_reserve(int(ngxx,8)*int(ngzz,8)*int(ngyy,8)*2_8*int(nycpu,8))
-call yz2xz_a2a(wa,uc,ngxx,nsxx,ngyy,npyy,ngzz,npzz,nx,ny)
+call yz2xz_a2a(wa,uc,ngxx,nsxx,ngyy,npyy,ngzz,npzz,nkx,ny)
 
 return
 end
@@ -25,10 +25,10 @@ use a2a_buffers
 
 integer :: dims(2)
 integer :: nsxx,npyy,npzz,ngxx,ngyy,ngzz
-double precision :: uc(nsxx,npzz,npsiy,2),wa(npsix/2+1,npzz,npyy,2)
+double precision :: uc(nsxx,npzz,npsiy,2),wa(nkxpsi,npzz,npyy,2)
 
 call a2a_reserve(int(ngxx,8)*int(ngzz,8)*int(ngyy,8)*2_8*int(nycpu,8))
-call yz2xz_a2a(wa,uc,ngxx,nsxx,ngyy,npyy,ngzz,npzz,npsix,npsiy)
+call yz2xz_a2a(wa,uc,ngxx,nsxx,ngyy,npyy,ngzz,npzz,nkxpsi,npsiy)
 
 return
 end
@@ -37,27 +37,27 @@ end
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-! y-z to x-z pencils (direction 1, nycpu ranks with the same z coordinate), gnx x gny grid
-! wa: x complete (gnx/2+1 modes), y split -> uc: y complete, x split
+! y-z to x-z pencils (direction 1, nycpu ranks with the same z coordinate), gnkx x gny modes
+! wa: x complete (gnkx modes, dealiased), y split -> uc: y complete, x split
 ! Buffers: a2a_send/a2a_recv of module a2a_buffers, device memory allocated once (1D,
 ! block j at offset j*numel, ordered as (ngxx,ngzz,ngyy,2)); device (not managed) memory so
 ! that CUDA-aware MPI uses GPUDirect RDMA across nodes instead of staging through the host.
 ! All the blocks are packed with one kernel, exchanged with non-blocking messages on cart_comm_dir(1)
 ! and unpacked with one kernel. Blocks have the padded size ngxx*ngzz*ngyy*2 as in the previous
 ! pairwise exchange; block j goes to / comes from the rank with y coordinate j.
-subroutine yz2xz_a2a(wa,uc,ngxx,nsxx,ngyy,npyy,ngzz,npzz,gnx,gny)
+subroutine yz2xz_a2a(wa,uc,ngxx,nsxx,ngyy,npyy,ngzz,npzz,gnkx,gny)
 
 use mpi
 use commondata
 use a2a_buffers
 
-integer :: nsxx,npyy,npzz,ngxx,ngyy,ngzz,gnx,gny
+integer :: nsxx,npyy,npzz,ngxx,ngyy,ngzz,gnkx,gny
 integer :: me,nreq,req(2*nycpu)
 integer :: i,ky,kz,c,j,rx,ry,numel,i0,cnt
-double precision :: uc(nsxx,npzz,gny,2),wa(gnx/2+1,npzz,npyy,2)
+double precision :: uc(nsxx,npzz,gny,2),wa(gnkx,npzz,npyy,2)
 integer(kind=8) :: nb,ib
 
-rx=mod(gnx/2+1,nycpu)
+rx=mod(gnkx,nycpu)
 ry=mod(gny,nycpu)
 
 numel=ngxx*ngyy*ngzz*2

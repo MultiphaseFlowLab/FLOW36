@@ -128,7 +128,7 @@ integer :: mx,my,myl,myu
 integer :: starty
 integer :: color
 
-mx=floor(2.0d0/3.0d0*dble(nx/2+1))
+mx=nkx
 my=floor(2.0d0/3.0d0*dble(ny/2+1))+floor(2.0d0/3.0d0*dble(ny/2))
 myl=floor(2.0d0/3.0d0*dble(ny/2+1))
 myu=ny-floor(2.0d0/3.0d0*dble(ny/2))+1
@@ -232,7 +232,7 @@ integer :: mx,my,myl,myu
 integer :: starty
 integer :: color
 
-mx=floor(2.0d0/3.0d0*dble(npsix/2+1))
+mx=nkxpsi
 my=floor(2.0d0/3.0d0*dble(npsiy/2+1))+floor(2.0d0/3.0d0*dble(npsiy/2))
 myl=floor(2.0d0/3.0d0*dble(npsiy/2+1))
 myu=npsiy-floor(2.0d0/3.0d0*dble(npsiy/2))+1

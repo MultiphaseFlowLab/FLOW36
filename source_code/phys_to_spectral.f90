@@ -32,7 +32,7 @@ double precision, pointer, contiguous :: uc(:,:,:,:)
 ry=mod(ny,nycpu)
 rz=mod(nz,nzcpu)
 
-npx=nx/2+1
+npx=nkx
 
 npy=int((ny-ry)/nycpu)
 if(ry.eq.0)then
@@ -77,7 +77,7 @@ dims(2)=nycpu
 !stime=mpi_wtime()
 
 
-rx=mod(nx/2+1,nycpu)
+rx=mod(nkx,nycpu)
 nsx=int((npx-rx)/nycpu)
 if(rx.eq.0)then
  ngsx=nsx
@@ -86,7 +86,7 @@ else
 endif
 
 if(mod(rank,nycpu).lt.rx)then
- nsx=int((nx/2+1-rx)/nycpu)+1
+ nsx=int((nkx-rx)/nycpu)+1
 endif
 ngx=ngsx
 npx=nsx
@@ -199,7 +199,7 @@ double precision, allocatable :: uc(:,:,:,:),wa(:,:,:,:)
 ry=mod(npsiy,nycpu)
 rz=mod(npsiz,nzcpu)
 
-npx=npsix/2+1
+npx=nkxpsi
 
 npy=int((npsiy-ry)/nycpu)
 if(ry.eq.0)then
@@ -240,7 +240,7 @@ dims(1)=nzcpu
 dims(2)=nycpu
 
 
-rx=mod(npsix/2+1,nycpu)
+rx=mod(nkxpsi,nycpu)
 nsx=int((npx-rx)/nycpu)
 if(rx.eq.0)then
  ngsx=nsx
@@ -249,7 +249,7 @@ else
 endif
 
 if(mod(rank,nycpu).lt.rx)then
- nsx=int((npsix/2+1-rx)/nycpu)+1
+ nsx=int((nkxpsi-rx)/nycpu)+1
 endif
 ngx=ngsx
 npx=nsx
@@ -258,7 +258,7 @@ npx=nsx
 #define nycpu nnycpu
 #if nycpu>1
 
- allocate(wa(npsix/2+1,npz,npy,2))
+ allocate(wa(nkxpsi,npz,npy,2))
  !$acc kernels
  wa=uc
  !$acc end kernels

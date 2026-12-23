@@ -5,16 +5,9 @@ use par_size
 
 double precision :: varc(spx,nz,spy,2)
 
-integer :: limx,llimy,ulimy
+integer :: llimy,ulimy
 
-! chop high Fourier x modes
-!$acc kernels
-limx=floor(2.0/3.0*real(nx/2+1))+1
-if(cstart(1)+spx.ge.limx)then
-  varc(max(limx-cstart(1),1):spx,1:nz,1:spy,1)=0.0d0
-  varc(max(limx-cstart(1),1):spx,1:nz,1:spy,2)=0.0d0
-endif
-!$acc end kernels
+! high Fourier x modes: nothing to chop, only the dealiased ones are stored (nkx, see module)
 
 ! chop high Fourier y modes
 !$acc kernels
@@ -45,16 +38,9 @@ use dual_grid
 
 double precision :: varc(spxpsi,npsiz,spypsi,2)
 
-integer :: limx,llimy,ulimy
+integer :: llimy,ulimy
 
-! chop high Fourier x modes
-!$acc kernels
-limx=floor(2.0/3.0*real(npsix/2+1))+1
-if(cstartpsi(1)+spxpsi.ge.limx)then
-  varc(max(limx-cstartpsi(1),1):spxpsi,1:npsiz,1:spypsi,1)=0.0d0
-  varc(max(limx-cstartpsi(1),1):spxpsi,1:npsiz,1:spypsi,2)=0.0d0
-endif
-!$acc end kernels
+! high Fourier x modes: nothing to chop, only the dealiased ones are stored (nkx, see module)
 
 
 ! chop high Fourier y modes

@@ -98,10 +98,10 @@ deallocate(b_t)
 
 
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! fft y
-rx=mod(nx/2+1,nycpu)
-nsx=int((nx/2+1-rx)/nycpu)
+rx=mod(nkx,nycpu)
+nsx=int((nkx-rx)/nycpu)
 if(mod(rank,nycpu).lt.rx)then
- nsx=int((nx/2+1-rx)/nycpu)+1
+ nsx=int((nkx-rx)/nycpu)+1
 endif
 
 rz=mod(nz,nzcpu)
@@ -375,10 +375,10 @@ deallocate(b_t)
 
 
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! fft y
-rx=mod(npsix/2+1,nycpu)
-nsx=int((npsix/2+1-rx)/nycpu)
+rx=mod(nkxpsi,nycpu)
+nsx=int((nkxpsi-rx)/nycpu)
 if(mod(rank,nycpu).lt.rx)then
- nsx=int((npsix/2+1-rx)/nycpu)+1
+ nsx=int((nkxpsi-rx)/nycpu)+1
 endif
 
 rz=mod(npsiz,nzcpu)

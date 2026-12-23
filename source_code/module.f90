@@ -2,6 +2,9 @@ module commondata
  implicit none
  integer, parameter :: nx=nnx, ny=nny, nz=nnz
  integer, parameter :: nycpu=nnycpu, nzcpu=nnzcpu
+ ! x Fourier modes stored in spectral space: only the dealiased ones (2/3 rule), out of the nx/2+1
+ ! of the FFT. The others are dropped after the x-FFT and set to zero before the inverse x-FFT
+ integer, parameter :: nkx=(2*(nx/2+1))/3
  integer :: rank,ntask,ntask_gl,ntask_sh,rank_loc
  integer :: nodes,leader,flow_comm_lim
 ! optional parameter for MPI subroutine with USE MPI_F08, included so that the code is retrocompatible with USE MPI
@@ -22,6 +25,8 @@ end module commondata
 module dual_grid
  use commondata
  integer, parameter :: exp_x=expansionx, exp_y=expansiony, exp_z=expansionz
+ ! x Fourier modes stored in spectral space, fine grid (see nkx)
+ integer, parameter :: nkxpsi=(2*(exp_x*nx/2+1))/3
  integer :: npsix,npsiy,npsiz
  integer :: cg_size(nycpu,nzcpu,5),fg_size(nycpu,nzcpu,5)
  integer :: spxpsi,spypsi,fpypsi,fpzpsi

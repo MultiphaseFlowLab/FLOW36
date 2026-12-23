@@ -17,7 +17,8 @@ use cufftplans
 #endif
 
 implicit none
-integer :: aliasing,nx,npy,npz
+! aliasing: not used here, the x modes above nk are never stored
+integer :: aliasing,nx,npy,npz,nk
 real(c_double), dimension(:,:,:) :: ur
 real(c_double), dimension(:,:,:,:) :: uc
 complex(c_double_complex), allocatable, save :: wt(:,:,:)
@@ -26,6 +27,8 @@ complex(c_double_complex), allocatable, save :: wt(:,:,:)
 nx=size(ur,1)
 npz=size(ur,2)
 npy=size(ur,3)
+! modes stored (dealiased, nkx or nkxpsi)
+nk=size(uc,1)
 !! temp for storing complex fft results
 ! persistent work arrays (allocated once; managed memory: no allocation, first-touch
 ! page faults or free at every call); reallocated only if the shape changes
@@ -34,13 +37,8 @@ if(allocated(wt))then
 endif
 if(.not.allocated(wt)) allocate(wt(nx/2+1,npz,npy))
 #if openaccflag == 0
-! dealiasing
-if(aliasing.eq.1)then
- uc(floor(2.0/3.0*real(nx/2+1))+1:nx/2+1,1:npz,1:npy,1)=0.0d0
- uc(floor(2.0/3.0*real(nx/2+1))+1:nx/2+1,1:npz,1:npy,2)=0.0d0
-endif
-
-wt(1:nx/2+1,1:npz,1:npy)=dcmplx(uc(1:nx/2+1,1:npz,1:npy,1),uc(1:nx/2+1,1:npz,1:npy,2))
+wt(1:nk,1:npz,1:npy)=dcmplx(uc(1:nk,1:npz,1:npy,1),uc(1:nk,1:npz,1:npy,2))
+wt(nk+1:nx/2+1,1:npz,1:npy)=(0.0d0,0.0d0)
 
 call fftw_execute_dft_c2r(plan_x_bwd,wt,ur)
 
@@ -51,11 +49,8 @@ ur=ur/dble(nx)
 #if openaccflag == 1
 !$acc data copyin(uc) create(wt) copyout(ur)
 !$acc kernels
-if(aliasing.eq.1)then
- uc(floor(2.0/3.0*real(nx/2+1))+1:nx/2+1,1:npz,1:npy,1)=0.0d0
- uc(floor(2.0/3.0*real(nx/2+1))+1:nx/2+1,1:npz,1:npy,2)=0.0d0
-endif
-wt(1:nx/2+1,1:npz,1:npy)=dcmplx(uc(1:nx/2+1,1:npz,1:npy,1),uc(1:nx/2+1,1:npz,1:npy,2))
+wt(1:nk,1:npz,1:npy)=dcmplx(uc(1:nk,1:npz,1:npy,1),uc(1:nk,1:npz,1:npy,2))
+wt(nk+1:nx/2+1,1:npz,1:npy)=(0.0d0,0.0d0)
 !$acc end kernels
 !$acc host_data use_device(wt,ur)
 gerr=gerr+cufftExecZ2D(cudaplan_x_bwd,wt,ur)
@@ -86,7 +81,8 @@ use cufftplans
 #endif
 
 implicit none
-integer :: aliasing,nx,npy,npz
+! aliasing: not used here, the x modes above nk are never stored
+integer :: aliasing,nx,npy,npz,nk
 real(c_double), dimension(:,:,:) :: ur
 real(c_double), dimension(:,:,:,:) :: uc
 complex(c_double_complex), allocatable :: wt(:,:,:)
@@ -95,17 +91,14 @@ complex(c_double_complex), allocatable :: wt(:,:,:)
 nx=size(ur,1)
 npz=size(ur,2)
 npy=size(ur,3)
+! modes stored (dealiased, nkx or nkxpsi)
+nk=size(uc,1)
 !! temp for storing complex fft results
 allocate(wt(nx/2+1,npz,npy))
 
 #if openaccflag == 0
-! dealiasing
-if(aliasing.eq.1)then
- uc(floor(2.0/3.0*real(nx/2+1))+1:nx/2+1,1:npz,1:npy,1)=0.0d0
- uc(floor(2.0/3.0*real(nx/2+1))+1:nx/2+1,1:npz,1:npy,2)=0.0d0
-endif
-
-wt(1:nx/2+1,1:npz,1:npy)=dcmplx(uc(1:nx/2+1,1:npz,1:npy,1),uc(1:nx/2+1,1:npz,1:npy,2))
+wt(1:nk,1:npz,1:npy)=dcmplx(uc(1:nk,1:npz,1:npy,1),uc(1:nk,1:npz,1:npy,2))
+wt(nk+1:nx/2+1,1:npz,1:npy)=(0.0d0,0.0d0)
 
 call fftw_execute_dft_c2r(plan_x_bwd_fg,wt,ur)
 
@@ -115,11 +108,8 @@ ur=ur/dble(nx)
 #if openaccflag == 1
 !$acc data copyin(uc) create(wt) copyout(ur)
 !$acc kernels
-if(aliasing.eq.1)then
- uc(floor(2.0/3.0*real(nx/2+1))+1:nx/2+1,1:npz,1:npy,1)=0.0d0
- uc(floor(2.0/3.0*real(nx/2+1))+1:nx/2+1,1:npz,1:npy,2)=0.0d0
-endif
-wt(1:nx/2+1,1:npz,1:npy)=dcmplx(uc(1:nx/2+1,1:npz,1:npy,1),uc(1:nx/2+1,1:npz,1:npy,2))
+wt(1:nk,1:npz,1:npy)=dcmplx(uc(1:nk,1:npz,1:npy,1),uc(1:nk,1:npz,1:npy,2))
+wt(nk+1:nx/2+1,1:npz,1:npy)=(0.0d0,0.0d0)
 !$acc end kernels
 !$acc host_data use_device(wt,ur)
 gerr=gerr+cufftExecZ2D(cudaplan_x_bwd_fg,wt,ur)
