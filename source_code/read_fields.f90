@@ -87,6 +87,8 @@ if(file_size.ne.8*mx*my*mz*2)then
 endif
 
 if(check.eqv..true.)then
+ ! ranks that hold only dealiased (y) modes have nothing to read and are not in the communicator
+ if(sp_save_comm.ne.mpi_comm_null)then
  call mpi_file_open(sp_save_comm,fname,mpi_mode_rdonly,mpi_info_null,f_handle,ierr)
 
  !call mpi_file_set_view(f_handle,offset,mpi_double_precision,stype,'external32',mpi_info_null,ierr)
@@ -94,6 +96,7 @@ if(check.eqv..true.)then
  call mpi_file_set_view(f_handle,offset,mpi_double_precision,stype,'native',mpi_info_null,ierr)
  call mpi_file_read(f_handle,ucd,dimc(1)*dimc(2)*dimc(3)*2,mpi_double_precision,mpi_status_ignore,ierr)
  call mpi_file_close(f_handle,ierr)
+ endif
  call expand_domain(ucd,u)
 else
  ! stop simulation
@@ -198,10 +201,13 @@ if(file_size.ne.8*mx*my*mz*2)then
 endif
 
 if(check.eqv..true.)then
+ ! ranks that hold only dealiased (y) modes have nothing to read and are not in the communicator
+ if(sp_save_comm_fg.ne.mpi_comm_null)then
  call mpi_file_open(sp_save_comm_fg,fname,mpi_mode_rdonly,mpi_info_null,f_handle,ierr)
  call mpi_file_set_view(f_handle,offset,mpi_double_precision,stype_fg,'native',mpi_info_null,ierr)
  call mpi_file_read(f_handle,ucd,dimc_fg(1)*dimc_fg(2)*dimc_fg(3)*2,mpi_double_precision,mpi_status_ignore,ierr)
  call mpi_file_close(f_handle,ierr)
+ endif
  call expand_domain_fg(ucd,u)
 else
  ! stop simulation

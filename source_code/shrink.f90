@@ -170,7 +170,8 @@ elseif((cstart(3)+1.gt.myl).and.(cstart(3)+1.lt.myu)) then
     up=1
   endif
 elseif(cstart(3)+1.ge.myu) then
-  starty=myl+(cstart(3)-myu)
+  ! 0-based start in the file: y mode myu (1-based) is stored right after the first myl
+  starty=myl+(cstart(3)+1-myu)
   sy1=1
   sy2=spy
   up=1
@@ -273,7 +274,8 @@ elseif((cstartpsi(3)+1.gt.myl).and.(cstartpsi(3)+1.lt.myu)) then
     up_fg=1
   endif
 elseif(cstartpsi(3)+1.ge.myu) then
-  starty=myl+(cstartpsi(3)-myu)
+  ! 0-based start in the file: y mode myu (1-based) is stored right after the first myl
+  starty=myl+(cstartpsi(3)+1-myu)
   sy1_fg=1
   sy2_fg=spypsi
   up_fg=1

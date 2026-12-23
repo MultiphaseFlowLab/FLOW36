@@ -67,18 +67,21 @@ fname=trim(folder)//'/'//trim(namevar)//'_'//time//'.dat'
 offset=0
 
 ! call mpi_file_open(flow_comm,fname,mpi_mode_create+mpi_mode_rdwr,mpi_info_null,f_handle,ierr)
+! ranks that hold only dealiased (y) modes have nothing to write and are not in the communicator
+if(sp_save_comm.ne.mpi_comm_null)then
 call mpi_file_open(sp_save_comm,fname,mpi_mode_create+mpi_mode_rdwr,mpi_info_null,f_handle,ierr)
 
 
 !call mpi_file_set_view(f_handle,offset,mpi_double_precision,ftype,'external32',mpi_info_null,ierr)
 !call mpi_file_set_view(f_handle,offset,mpi_double_precision,stype,'internal',mpi_info_null,ierr)
-call mpi_file_set_view(f_handle,offset,mpi_double_precision,ftype,'native',mpi_info_null,ierr)
+call mpi_file_set_view(f_handle,offset,mpi_double_precision,stype,'native',mpi_info_null,ierr)
 
 ! call mpi_file_write_all(f_handle,uc,spx*spy*nz*2,mpi_double_precision,mpi_status_ignore,ierr)
 call mpi_file_write_all(f_handle,ucd,dimc(1)*dimc(2)*dimc(3)*2,mpi_double_precision,mpi_status_ignore,ierr)
 
 
 call mpi_file_close(f_handle,ierr)
+endif
 
 return
 end
@@ -157,18 +160,21 @@ fname=trim(folder)//'/'//trim(namevar)//'_fg_'//time//'.dat'
 offset=0
 
 ! call mpi_file_open(flow_comm,fname,mpi_mode_create+mpi_mode_rdwr,mpi_info_null,f_handle,ierr)
+! ranks that hold only dealiased (y) modes have nothing to write and are not in the communicator
+if(sp_save_comm_fg.ne.mpi_comm_null)then
 call mpi_file_open(sp_save_comm_fg,fname,mpi_mode_create+mpi_mode_rdwr,mpi_info_null,f_handle,ierr)
 
 
 !call mpi_file_set_view(f_handle,offset,mpi_double_precision,ftype,'external32',mpi_info_null,ierr)
 !call mpi_file_set_view(f_handle,offset,mpi_double_precision,stype_fg,'internal',mpi_info_null,ierr)
-call mpi_file_set_view(f_handle,offset,mpi_double_precision,ftype,'native',mpi_info_null,ierr)
+call mpi_file_set_view(f_handle,offset,mpi_double_precision,stype_fg,'native',mpi_info_null,ierr)
 
 ! call mpi_file_write_all(f_handle,uc,spxpsi*spypsi*npsiz*2,mpi_double_precision,mpi_status_ignore,ierr)
 call mpi_file_write_all(f_handle,ucd,dimc_fg(1)*dimc_fg(2)*dimc_fg(3)*2,mpi_double_precision,mpi_status_ignore,ierr)
 
 
 call mpi_file_close(f_handle,ierr)
+endif
 
 return
 end
@@ -614,18 +620,21 @@ fname=trim(folder)//'/backup/'//trim(namevar)//'.dat'
 offset=0
 
 ! call mpi_file_open(flow_comm,fname,mpi_mode_create+mpi_mode_rdwr,mpi_info_null,f_handle,ierr)
+! ranks that hold only dealiased (y) modes have nothing to write and are not in the communicator
+if(sp_save_comm.ne.mpi_comm_null)then
 call mpi_file_open(sp_save_comm,fname,mpi_mode_create+mpi_mode_rdwr,mpi_info_null,f_handle,ierr)
 
 
 !call mpi_file_set_view(f_handle,offset,mpi_double_precision,ftype,'external32',mpi_info_null,ierr)
 !call mpi_file_set_view(f_handle,offset,mpi_double_precision,stype,'internal',mpi_info_null,ierr)
-call mpi_file_set_view(f_handle,offset,mpi_double_precision,ftype,'native',mpi_info_null,ierr)
+call mpi_file_set_view(f_handle,offset,mpi_double_precision,stype,'native',mpi_info_null,ierr)
 
 ! call mpi_file_write_all(f_handle,uc,spx*spy*nz*2,mpi_double_precision,mpi_status_ignore,ierr)
 call mpi_file_write_all(f_handle,ucd,dimc(1)*dimc(2)*dimc(3)*2,mpi_double_precision,mpi_status_ignore,ierr)
 
 
 call mpi_file_close(f_handle,ierr)
+endif
 
 
 return
@@ -698,18 +707,21 @@ fname=trim(folder)//'/backup/'//trim(namevar)//'_fg.dat'
 offset=0
 
 ! call mpi_file_open(flow_comm,fname,mpi_mode_create+mpi_mode_rdwr,mpi_info_null,f_handle,ierr)
+! ranks that hold only dealiased (y) modes have nothing to write and are not in the communicator
+if(sp_save_comm_fg.ne.mpi_comm_null)then
 call mpi_file_open(sp_save_comm_fg,fname,mpi_mode_create+mpi_mode_rdwr,mpi_info_null,f_handle,ierr)
 
 
 !call mpi_file_set_view(f_handle,offset,mpi_double_precision,ftype,'external32',mpi_info_null,ierr)
 !call mpi_file_set_view(f_handle,offset,mpi_double_precision,stype_fg,'internal',mpi_info_null,ierr)
-call mpi_file_set_view(f_handle,offset,mpi_double_precision,ftype,'native',mpi_info_null,ierr)
+call mpi_file_set_view(f_handle,offset,mpi_double_precision,stype_fg,'native',mpi_info_null,ierr)
 
 ! call mpi_file_write_all(f_handle,uc,spxpsi*spypsi*npsiz*2,mpi_double_precision,mpi_status_ignore,ierr)
 call mpi_file_write_all(f_handle,ucd,dimc_fg(1)*dimc_fg(2)*dimc_fg(3)*2,mpi_double_precision,mpi_status_ignore,ierr)
 
 
 call mpi_file_close(f_handle,ierr)
+endif
 
 
 return
