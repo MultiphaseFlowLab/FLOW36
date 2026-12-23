@@ -55,16 +55,7 @@ sphi=-(1.0d0+s_coeff)/pe*sphi
 allocate(a1f(nx,fpz,fpy))
 
 ! u*(d phi /dx)
-!$acc parallel loop collapse(2)
-do j=1,spy
-  do i=1,spx
-    a1(i,:,j,1)=-kx(i+cstart(1))*phic(i,:,j,2)
-    a1(i,:,j,2)=kx(i+cstart(1))*phic(i,:,j,1)
-  enddo
-enddo
-
-call spectral_to_phys(uc,u,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(1,a1,a1f)
 
 allocate(convf(nx,fpz,fpy))
 
@@ -78,16 +69,7 @@ do j=1,fpy
 enddo
 
 ! v*(d phi /dy)
-!$acc parallel loop collapse(2)
-do j=1,spy
-  do i=1,spx
-    a1(i,:,j,1)=-ky(j+cstart(3))*phic(i,:,j,2)
-    a1(i,:,j,2)=ky(j+cstart(3))*phic(i,:,j,1)
-  enddo
-enddo
-
-call spectral_to_phys(vc,v,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(2,a1,a1f)
 
 !$acc parallel loop collapse(3)
 do j=1,fpy
@@ -99,10 +81,7 @@ do j=1,fpy
 enddo
 
 ! w*(d phi /dz)
-call dz(phic,a1)
-
-call spectral_to_phys(wc,w,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(3,a1,a1f)
 
 !$acc parallel loop collapse(3)
 do j=1,fpy
@@ -176,16 +155,7 @@ sphi=-(1.0d0+s_coeff-lamphi)/pe*sphi
 allocate(a1f(nx,fpz,fpy))
 
 ! u*(d phi /dx)
-!$acc parallel loop collapse(2)
-do j=1,spy
-  do i=1,spx
-    a1(i,:,j,1)=-kx(i+cstart(1))*phic(i,:,j,2)
-    a1(i,:,j,2)=kx(i+cstart(1))*phic(i,:,j,1)
-  enddo
-enddo
-
-call spectral_to_phys(uc,u,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(1,a1,a1f)
 
 allocate(convf(nx,fpz,fpy))
 
@@ -204,16 +174,7 @@ phinx=a1f
 !$acc end kernels
 
 ! v*(d phi /dy)
-!$acc parallel loop collapse(2)
-do j=1,spy
-  do i=1,spx
-    a1(i,:,j,1)=-ky(j+cstart(3))*phic(i,:,j,2)
-    a1(i,:,j,2)=ky(j+cstart(3))*phic(i,:,j,1)
-  enddo
-enddo
-
-call spectral_to_phys(vc,v,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(2,a1,a1f)
 
 !$acc parallel loop collapse(3)
 do j=1,fpy
@@ -231,10 +192,7 @@ phiny=a1f
 !$acc end kernels
 
 ! w*(d phi /dz)
-call dz(phic,a1)
-
-call spectral_to_phys(wc,w,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(3,a1,a1f)
 
 !$acc parallel loop collapse(3)
 do j=1,fpy
@@ -389,16 +347,7 @@ sphi=-(1.0d0+s_coeff-lamphi)/pe*sphi
 allocate(a1f(nx,fpz,fpy))
 
 ! u*(d phi /dx)
-!$acc parallel loop collapse(2)
-do j=1,spy
-  do i=1,spx
-    a1(i,:,j,1)=-kx(i+cstart(1))*phic(i,:,j,2)
-    a1(i,:,j,2)=kx(i+cstart(1))*phic(i,:,j,1)
-  enddo
-enddo
-
-call spectral_to_phys(uc,u,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(1,a1,a1f)
 allocate(phinx(nx,fpz,fpy))
 !$acc kernels
 phinx=a1f
@@ -416,16 +365,7 @@ do j=1,fpy
 enddo
 
 ! v*(d phi /dy)
-!$acc parallel loop collapse(2)
-do j=1,spy
-  do i=1,spx
-    a1(i,:,j,1)=-ky(j+cstart(3))*phic(i,:,j,2)
-    a1(i,:,j,2)=ky(j+cstart(3))*phic(i,:,j,1)
-  enddo
-enddo
-
-call spectral_to_phys(vc,v,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(2,a1,a1f)
 allocate(phiny(nx,fpz,fpy))
 !$acc kernels
 phiny=a1f
@@ -441,10 +381,7 @@ do j=1,fpy
 enddo
 
 ! w*(d phi /dz)
-call dz(phic,a1)
-
-call spectral_to_phys(wc,w,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(3,a1,a1f)
 allocate(phinz(nx,fpz,fpy))
 !$acc kernels
 phinz=a1f
@@ -663,16 +600,7 @@ sphi=-(1.0d0+s_coeff)/pe*sphi
 !Calculate convective term
 allocate(a1f(nx,fpz,fpy))
 ! u*(d phi /dx)
-!$acc parallel loop collapse(2)
-do j=1,spy
-  do i=1,spx
-    a1(i,:,j,1)=-kx(i+cstart(1))*phic(i,:,j,2)
-    a1(i,:,j,2)=kx(i+cstart(1))*phic(i,:,j,1)
-  enddo
-enddo
-
-call spectral_to_phys(uc,u,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(1,a1,a1f)
 
 allocate(convf(nx,fpz,fpy))
 
@@ -691,16 +619,7 @@ phinx=a1f
 !$acc end kernels
 
 ! v*(d phi /dy)
-!$acc parallel loop collapse(2)
-do j=1,spy
-  do i=1,spx
-    a1(i,:,j,1)=-ky(j+cstart(3))*phic(i,:,j,2)
-    a1(i,:,j,2)=ky(j+cstart(3))*phic(i,:,j,1)
-  enddo
-enddo
-
-call spectral_to_phys(vc,v,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(2,a1,a1f)
 
 !$acc parallel loop collapse(3)
 do j=1,fpy
@@ -717,10 +636,7 @@ phiny=a1f
 !$acc end kernels
 
 ! w*(d phi /dz)
-call dz(phic,a1)
-
-call spectral_to_phys(wc,w,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(3,a1,a1f)
 
 !$acc parallel loop collapse(3)
 do j=1,fpy
@@ -900,16 +816,7 @@ sphi=-(1.0d0+s_coeff)/pe*sphi
 allocate(a1f(nx,fpz,fpy))
 
 ! u*(d phi /dx)
-!$acc parallel loop collapse(2)
-do j=1,spy
-  do i=1,spx
-    a1(i,:,j,1)=-kx(i+cstart(1))*phic(i,:,j,2)
-    a1(i,:,j,2)=kx(i+cstart(1))*phic(i,:,j,1)
-  enddo
-enddo
-
-call spectral_to_phys(uc,u,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(1,a1,a1f)
 
 allocate(convf(nx,fpz,fpy))
 
@@ -928,16 +835,7 @@ phinx=a1f
 !$acc end kernels
 
 ! v*(d phi /dy)
-!$acc parallel loop collapse(2)
-do j=1,spy
-  do i=1,spx
-    a1(i,:,j,1)=-ky(j+cstart(3))*phic(i,:,j,2)
-    a1(i,:,j,2)=ky(j+cstart(3))*phic(i,:,j,1)
-  enddo
-enddo
-
-call spectral_to_phys(vc,v,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(2,a1,a1f)
 
 !$acc parallel loop collapse(3)
 do j=1,fpy
@@ -954,10 +852,7 @@ phiny=a1f
 !$acc end kernels
 
 ! w*(d phi /dz)
-call dz(phic,a1)
-
-call spectral_to_phys(wc,w,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(3,a1,a1f)
 
 !$acc parallel loop collapse(3)
 do j=1,fpy
@@ -1122,16 +1017,7 @@ sphi=-(1.0d0+s_coeff-lamphi)/pe*sphi
 allocate(a1f(nx,fpz,fpy))
 
 ! u*(d phi /dx)
-!$acc parallel loop collapse(2)
-do j=1,spy
-  do i=1,spx
-    a1(i,:,j,1)=-kx(i+cstart(1))*phic(i,:,j,2)
-    a1(i,:,j,2)=kx(i+cstart(1))*phic(i,:,j,1)
-  enddo
-enddo
-
-call spectral_to_phys(uc,u,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(1,a1,a1f)
 allocate(phinx(nx,fpz,fpy))
 !$acc kernels
 phinx=a1f
@@ -1149,16 +1035,7 @@ do j=1,fpy
 enddo
 
 ! v*(d phi /dy)
-!$acc parallel loop collapse(2)
-do j=1,spy
-  do i=1,spx
-    a1(i,:,j,1)=-ky(j+cstart(3))*phic(i,:,j,2)
-    a1(i,:,j,2)=ky(j+cstart(3))*phic(i,:,j,1)
-  enddo
-enddo
-
-call spectral_to_phys(vc,v,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(2,a1,a1f)
 allocate(phiny(nx,fpz,fpy))
 !$acc kernels
 phiny=a1f
@@ -1174,10 +1051,7 @@ do j=1,fpy
 enddo
 
 ! w*(d phi /dz)
-call dz(phic,a1)
-
-call spectral_to_phys(wc,w,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(3,a1,a1f)
 allocate(phinz(nx,fpz,fpy))
 !$acc kernels
 phinz=a1f
@@ -1353,16 +1227,7 @@ sphi=-(1.0d0+s_coeff)/pe*sphi
 allocate(a1f(nx,fpz,fpy))
 
 ! u*(d phi /dx)
-!$acc parallel loop collapse(2)
-do j=1,spy
-  do i=1,spx
-    a1(i,:,j,1)=-kx(i+cstart(1))*phic(i,:,j,2)
-    a1(i,:,j,2)=kx(i+cstart(1))*phic(i,:,j,1)
-  enddo
-enddo
-
-call spectral_to_phys(uc,u,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(1,a1,a1f)
 allocate(phinx(nx,fpz,fpy))
 !$acc kernels
 phinx=a1f
@@ -1380,16 +1245,7 @@ do j=1,fpy
 enddo
 
 ! v*(d phi /dy)
-!$acc parallel loop collapse(2)
-do j=1,spy
-  do i=1,spx
-    a1(i,:,j,1)=-ky(j+cstart(3))*phic(i,:,j,2)
-    a1(i,:,j,2)=ky(j+cstart(3))*phic(i,:,j,1)
-  enddo
-enddo
-
-call spectral_to_phys(vc,v,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(2,a1,a1f)
 allocate(phiny(nx,fpz,fpy))
 !$acc kernels
 phiny=a1f
@@ -1405,10 +1261,7 @@ do j=1,fpy
 enddo
 
 ! w*(d phi /dz)
-call dz(phic,a1)
-
-call spectral_to_phys(wc,w,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(3,a1,a1f)
 allocate(phinz(nx,fpz,fpy))
 !$acc kernels
 phinz=a1f
@@ -1584,16 +1437,7 @@ allocate(a1(spx,nz,spy,2))
 allocate(a1f(nx,fpz,fpy))
 
 ! u*(d phi /dx)
-!$acc parallel loop collapse(2)
-do j=1,spy
-  do i=1,spx
-    a1(i,:,j,1)=-kx(i+cstart(1))*phic(i,:,j,2)
-    a1(i,:,j,2)=kx(i+cstart(1))*phic(i,:,j,1)
-  enddo
-enddo
-
-call spectral_to_phys(uc,u,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(1,a1,a1f)
 
 allocate(phinx(nx,fpz,fpy))
 !$acc kernels
@@ -1612,16 +1456,7 @@ do j=1,fpy
 enddo
 
 ! v*(d phi /dy)
-!$acc parallel loop collapse(2)
-do j=1,spy
-  do i=1,spx
-    a1(i,:,j,1)=-ky(j+cstart(3))*phic(i,:,j,2)
-    a1(i,:,j,2)=ky(j+cstart(3))*phic(i,:,j,1)
-  enddo
-enddo
-
-call spectral_to_phys(vc,v,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(2,a1,a1f)
 
 allocate(phiny(nx,fpz,fpy))
 !$acc kernels
@@ -1638,10 +1473,7 @@ do j=1,fpy
 enddo
 
 ! w*(d phi /dz)
-call dz(phic,a1)
-
-call spectral_to_phys(wc,w,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(3,a1,a1f)
 
 allocate(phinz(nx,fpz,fpy))
 !$acc kernels
@@ -1753,16 +1585,7 @@ allocate(a1(spx,nz,spy,2))
 allocate(a1f(nx,fpz,fpy))
 
 ! u*(d phi /dx)
-!$acc parallel loop collapse(2)
-do j=1,spy
-  do i=1,spx
-    a1(i,:,j,1)=-kx(i+cstart(1))*phic(i,:,j,2)
-    a1(i,:,j,2)=kx(i+cstart(1))*phic(i,:,j,1)
-  enddo
-enddo
-
-call spectral_to_phys(uc,u,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(1,a1,a1f)
 
 
 allocate(convf(nx,fpz,fpy))
@@ -1777,16 +1600,7 @@ do j=1,fpy
 enddo
 
 ! v*(d phi /dy)
-!$acc parallel loop collapse(2)
-do j=1,spy
-  do i=1,spx
-    a1(i,:,j,1)=-ky(j+cstart(3))*phic(i,:,j,2)
-    a1(i,:,j,2)=ky(j+cstart(3))*phic(i,:,j,1)
-  enddo
-enddo
-
-call spectral_to_phys(vc,v,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(2,a1,a1f)
 
 
 !$acc parallel loop collapse(3)
@@ -1799,10 +1613,7 @@ do j=1,fpy
 enddo
 
 ! w*(d phi /dz)
-call dz(phic,a1)
-
-call spectral_to_phys(wc,w,1)
-call spectral_to_phys(a1,a1f,1)
+call grad_phi_phys(3,a1,a1f)
 
 
 !$acc parallel loop collapse(3)
@@ -1943,6 +1754,83 @@ deallocate(a1,a5,a6)
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+return
+end
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+subroutine grad_phi_phys(dir,a1,a1f)
+! derivative of phi along x (dir=1), y (dir=2), z (dir=3) in physical space (dealiased)
+! phic does not change between phi_non_linear and sterm_ch: without grid expansion the gradient
+! calculated there for the surface force is used; with expansion it is on the fine grid only,
+! and the coarse one is calculated here (a1: work array)
+
+use commondata
+use par_size
+use phase_field
+use wavenumber
+use dual_grid
+
+integer, intent(in) :: dir
+double precision :: a1(spx,nz,spy,2),a1f(nx,fpz,fpy)
+integer :: i,j,k
+
+if(exp_x.eq.1.and.exp_y.eq.1.and.exp_z.eq.1)then
+ if(dir.eq.1)then
+  !$acc parallel loop collapse(3)
+  do j=1,fpy
+   do k=1,fpz
+    do i=1,nx
+     a1f(i,k,j)=fgradphix_fg(i,k,j)
+    enddo
+   enddo
+  enddo
+ elseif(dir.eq.2)then
+  !$acc parallel loop collapse(3)
+  do j=1,fpy
+   do k=1,fpz
+    do i=1,nx
+     a1f(i,k,j)=fgradphiy_fg(i,k,j)
+    enddo
+   enddo
+  enddo
+ else
+  !$acc parallel loop collapse(3)
+  do j=1,fpy
+   do k=1,fpz
+    do i=1,nx
+     a1f(i,k,j)=fgradphiz_fg(i,k,j)
+    enddo
+   enddo
+  enddo
+ endif
+else
+ if(dir.eq.1)then
+  !$acc parallel loop collapse(3)
+  do j=1,spy
+   do k=1,nz
+    do i=1,spx
+     a1(i,k,j,1)=-kx(i+cstart(1))*phic(i,k,j,2)
+     a1(i,k,j,2)=kx(i+cstart(1))*phic(i,k,j,1)
+    enddo
+   enddo
+  enddo
+ elseif(dir.eq.2)then
+  !$acc parallel loop collapse(3)
+  do j=1,spy
+   do k=1,nz
+    do i=1,spx
+     a1(i,k,j,1)=-ky(j+cstart(3))*phic(i,k,j,2)
+     a1(i,k,j,2)=ky(j+cstart(3))*phic(i,k,j,1)
+    enddo
+   enddo
+  enddo
+ else
+  call dz(phic,a1)
+ endif
+ call spectral_to_phys(a1,a1f,1)
+endif
 
 return
 end

@@ -16,10 +16,8 @@ double precision :: phif
 integer :: indx,indy
 integer :: i,j,k
 
-! transform variables back to physical space and perform dealiasing
-call spectral_to_phys(uc,u,1)
-call spectral_to_phys(vc,v,1)
-call spectral_to_phys(wc,w,1)
+! u,v,w (dealiased) are already in physical space: see solver, they are updated after each
+! Navier-Stokes solution (and before the first time step)
 
 call courant_check(u,v,w)
 

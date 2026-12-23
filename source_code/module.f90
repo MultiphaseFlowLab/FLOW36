@@ -78,6 +78,8 @@ module phase_field
  double precision :: muinfmuzero, exp_non_new
  double precision, allocatable :: phi(:,:,:), phic(:,:,:,:)
  double precision, allocatable :: phi_fg(:,:,:), phic_fg(:,:,:,:)
+ ! gradient of phi in physical space (fine grid): calculated in phi_non_linear, used also in sterm_ch
+ double precision, allocatable, dimension(:,:,:) :: fgradphix_fg,fgradphiy_fg,fgradphiz_fg
 end module phase_field
 
 

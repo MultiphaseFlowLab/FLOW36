@@ -22,7 +22,6 @@ double precision, allocatable, save, dimension(:,:,:) :: fgradphix,fgradphiy,fgr
 double precision, allocatable, save, dimension(:,:,:) :: a4f,a5f,a6f,a7f,a8f,a9f,a10f,a11f,a12f,viscnon
 double precision, allocatable, save, dimension(:,:,:,:) :: gradphix_fg,gradphiy_fg,gradphiz_fg
 double precision, allocatable, save, dimension(:,:,:,:) :: a4_fg,a5_fg,a6_fg
-double precision, allocatable, save, dimension(:,:,:) :: fgradphix_fg,fgradphiy_fg,fgradphiz_fg
 double precision, allocatable, save, dimension(:,:,:) :: a4f_fg,a5f_fg,a6f_fg
 double precision, allocatable, save, dimension(:,:,:) :: sigma
 double precision :: phif,gammadot
@@ -46,7 +45,6 @@ call spectral_to_phys(phic,phi,1)
 
 ! calculate surface force
 call coarse2fine(phic,phic_fg)
-call spectral_to_phys_fg(phic_fg,phi_fg,1)
 
 call work_alloc(gradphix_fg,spxpsi,npsiz,spypsi,2)
 call work_alloc(gradphiy_fg,spxpsi,npsiz,spypsi,2)
@@ -106,7 +104,10 @@ call work_alloc(a5_fg,spxpsi,npsiz,spypsi,2)
 call work_alloc(a6_fg,spxpsi,npsiz,spypsi,2)
 
 
-! assemble x component of surface tension force
+! surface tension force: divergence of the symmetric tensor
+! T=sigma*(|grad phi|^2*I-grad phi*grad phi), only the 6 independent components are transformed
+
+! Txx,Txy,Txz: x component of the force, and x derivatives of Txy,Txz for the y,z components
 !$acc parallel loop collapse(3)
 do j=1,fpypsi
   do k=1,fpzpsi
@@ -132,46 +133,20 @@ do j=1,spypsi
                            & -kypsi(j+cstartpsi(3))*gradphiy_fg(i,k,j,2)
       a4_fg(i,k,j,2)=a4_fg(i,k,j,2)+kxpsi(i+cstartpsi(1))*gradphix_fg(i,k,j,1) &
                            & +kypsi(j+cstartpsi(3))*gradphiy_fg(i,k,j,1)
+      a5_fg(i,k,j,1)=-kxpsi(i+cstartpsi(1))*gradphiy_fg(i,k,j,2)
+      a5_fg(i,k,j,2)=+kxpsi(i+cstartpsi(1))*gradphiy_fg(i,k,j,1)
+      a6_fg(i,k,j,1)=-kxpsi(i+cstartpsi(1))*gradphiz_fg(i,k,j,2)
+      a6_fg(i,k,j,2)=+kxpsi(i+cstartpsi(1))*gradphiz_fg(i,k,j,1)
     enddo
   enddo
 enddo
 
-! assemble y component of surface tension force
+! Tyy,Tyz,Tzz: remaining derivatives of the y and z components
 !$acc parallel loop collapse(3)
 do j=1,fpypsi
   do k=1,fpzpsi
     do i=1,npsix
-      a4f_fg(i,k,j)=-sigma(i,k,j)*fgradphix_fg(i,k,j)*fgradphiy_fg(i,k,j)
-      a5f_fg(i,k,j)=sigma(i,k,j)*((fgradphix_fg(i,k,j))**2+(fgradphiz_fg(i,k,j))**2)
-      a6f_fg(i,k,j)=-sigma(i,k,j)*fgradphiy_fg(i,k,j)*fgradphiz_fg(i,k,j)
-    enddo
-  enddo
-enddo
-
-call phys_to_spectral_fg(a4f_fg,gradphix_fg,1)
-call phys_to_spectral_fg(a5f_fg,gradphiy_fg,1)
-call phys_to_spectral_fg(a6f_fg,gradphiz_fg,1)
-
-call dz_fg(gradphiz_fg,a5_fg)
-
-!$acc parallel loop collapse(3)
-do j=1,spypsi
-  do k=1,npsiz
-    do i=1,spxpsi
-      a5_fg(i,k,j,1)=a5_fg(i,k,j,1)-kxpsi(i+cstartpsi(1))*gradphix_fg(i,k,j,2) &
-                           & -kypsi(j+cstartpsi(3))*gradphiy_fg(i,k,j,2)
-      a5_fg(i,k,j,2)=a5_fg(i,k,j,2)+kxpsi(i+cstartpsi(1))*gradphix_fg(i,k,j,1) &
-                           & +kypsi(j+cstartpsi(3))*gradphiy_fg(i,k,j,1)
-    enddo
-  enddo
-enddo
-
-! assemble z component of surface tension force
-!$acc parallel loop collapse(3)
-do j=1,fpypsi
-  do k=1,fpzpsi
-    do i=1,npsix
-      a4f_fg(i,k,j)=-sigma(i,k,j)*fgradphix_fg(i,k,j)*fgradphiz_fg(i,k,j)
+      a4f_fg(i,k,j)=sigma(i,k,j)*((fgradphix_fg(i,k,j))**2+(fgradphiz_fg(i,k,j))**2)
       a5f_fg(i,k,j)=-sigma(i,k,j)*fgradphiy_fg(i,k,j)*fgradphiz_fg(i,k,j)
       a6f_fg(i,k,j)=sigma(i,k,j)*((fgradphix_fg(i,k,j))**2+(fgradphiy_fg(i,k,j))**2)
     enddo
@@ -180,19 +155,32 @@ enddo
 
 call phys_to_spectral_fg(a4f_fg,gradphix_fg,1)
 call phys_to_spectral_fg(a5f_fg,gradphiy_fg,1)
-call phys_to_spectral_fg(a6f_fg,gradphiz_fg,1)
 
-
-call dz_fg(gradphiz_fg,a6_fg)
+! d Tyz/dz (gradphiz_fg: work array)
+call dz_fg(gradphiy_fg,gradphiz_fg)
 
 !$acc parallel loop collapse(3)
 do j=1,spypsi
   do k=1,npsiz
     do i=1,spxpsi
-      a6_fg(i,k,j,1)=a6_fg(i,k,j,1)-kxpsi(i+cstartpsi(1))*gradphix_fg(i,k,j,2) &
-                           & -kypsi(j+cstartpsi(3))*gradphiy_fg(i,k,j,2)
-      a6_fg(i,k,j,2)=a6_fg(i,k,j,2)+kxpsi(i+cstartpsi(1))*gradphix_fg(i,k,j,1) &
-                           & +kypsi(j+cstartpsi(3))*gradphiy_fg(i,k,j,1)
+      a5_fg(i,k,j,1)=a5_fg(i,k,j,1)-kypsi(j+cstartpsi(3))*gradphix_fg(i,k,j,2)+gradphiz_fg(i,k,j,1)
+      a5_fg(i,k,j,2)=a5_fg(i,k,j,2)+kypsi(j+cstartpsi(3))*gradphix_fg(i,k,j,1)+gradphiz_fg(i,k,j,2)
+      a6_fg(i,k,j,1)=a6_fg(i,k,j,1)-kypsi(j+cstartpsi(3))*gradphiy_fg(i,k,j,2)
+      a6_fg(i,k,j,2)=a6_fg(i,k,j,2)+kypsi(j+cstartpsi(3))*gradphiy_fg(i,k,j,1)
+    enddo
+  enddo
+enddo
+
+! d Tzz/dz
+call phys_to_spectral_fg(a6f_fg,gradphix_fg,1)
+call dz_fg(gradphix_fg,gradphiz_fg)
+
+!$acc parallel loop collapse(3)
+do j=1,spypsi
+  do k=1,npsiz
+    do i=1,spxpsi
+      a6_fg(i,k,j,1)=a6_fg(i,k,j,1)+gradphiz_fg(i,k,j,1)
+      a6_fg(i,k,j,2)=a6_fg(i,k,j,2)+gradphiz_fg(i,k,j,2)
     enddo
   enddo
 enddo

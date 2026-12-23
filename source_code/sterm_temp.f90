@@ -31,7 +31,6 @@ do j=1,spy
 enddo
 !$acc end kernels
 
-call spectral_to_phys(uc,u,1)
 call spectral_to_phys(a1,a1f,1)
 
 !$acc kernels
@@ -61,7 +60,6 @@ do j=1,spy
 enddo
 !$acc end kernels
 
-call spectral_to_phys(vc,v,1)
 call spectral_to_phys(a1,a1f,1)
 
 !$acc kernels
@@ -85,7 +83,6 @@ stheta=stheta-a1
 
 call dz(thetac,a1)
 
-call spectral_to_phys(wc,w,1)
 call spectral_to_phys(a1,a1f,1)
 
 !$acc kernels

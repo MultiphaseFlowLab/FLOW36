@@ -44,6 +44,15 @@ if(rank.lt.flow_comm_lim)then
  s3=0.0d0
  !$acc end kernels
 
+ ! u,v,w in physical space (dealiased): transformed here only for the first time step, then once
+ ! per time step after the N-S solution. convective_ns, sterm_ch and sterm_temp all use these.
+ ! (output and statistics transform the same, already chopped, uc,vc,wc: u,v,w do not change)
+ if(ntime.eq.nstart+1)then
+  call spectral_to_phys(uc,u,1)
+  call spectral_to_phys(vc,v,1)
+  call spectral_to_phys(wc,w,1)
+ endif
+
  ! calculate convective terms of N-S equation and store them in s1,s2,s3
  call convective_ns(s1,s2,s3)
 
